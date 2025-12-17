@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Meteorología Aeronáutica – Set 2</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
+.container{max-width:900px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+.question{margin-bottom:18px}
+label{display:block;padding:6px;border-radius:4px;cursor:pointer}
+.correct{background:#c8f7c5}
+.wrong{background:#f7c5c5}
+.explanation{font-size:0.9em;margin-top:5px}
+button{padding:12px;font-size:16px;margin-top:20px;width:100%}
+#final{display:none;text-align:center}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Quiz Meteorología Aeronáutica – Set 2</h2>
+<div id="quiz"></div>
+<button onclick="finishTest()">Finalizar test</button>
+<div id="final">
+<h3 id="score"></h3>
+<h2 id="result"></h2>
+</div>
+</div>
+
+<script>
+const questions = [
+{q:"1. La OMM define el tiempo como:",o:["Promedio climático","Estado de la atmósfera en un instante","Condiciones anuales","Fenómenos extremos"],c:1,e:"Definición oficial."},
+{q:"2. El vapor de agua atmosférico se concentra principalmente en:",o:["Estratosfera","Mesosfera","Troposfera","Ionosfera"],c:2,e:"Casi todo el vapor."},
+{q:"3. Aire húmedo es:",o:["Solo vapor","Aire seco + vapor","Nubes","Aire saturado"],c:1,e:"Definición básica."},
+{q:"4. Saturar un volumen de aire implica:",o:["HR <100%","HR =100%","Precipitación","Granizo"],c:1,e:"Condición de saturación."},
+{q:"5. La condensación ocurre cuando:",o:["Sube T","Baja T","Sube presión","Aumenta viento"],c:1,e:"Enfriamiento."},
+{q:"6. La presión atmosférica es:",o:["Fuerza/volumen","Peso del aire","Masa/área","Temperatura"],c:1,e:"Definición física."},
+{q:"7. La presión disminuye exponencialmente con:",o:["Temperatura","Altitud","Latitud","Humedad"],c:1,e:"No lineal."},
+{q:"8. Unidad estándar de presión aeronáutica:",o:["mmHg","Atm","hPa","psi"],c:2,e:"Uso OACI."},
+{q:"9. 1 atm equivale a:",o:["1000 hPa","980 hPa","1013,25 hPa","1020 hPa"],c:2,e:"Valor exacto."},
+{q:"10. El gradiente térmico positivo implica:",o:["T sube con altura","T baja con altura","Inversión","Isotermia"],c:1,e:"Situación normal."},
+
+{q:"11. La amplitud térmica es menor con:",o:["Cielo despejado","Viento","Nubosidad","Alta presión"],c:2,e:"Efecto moderador."},
+{q:"12. El viento reduce la amplitud térmica porque:",o:["Aumenta radiación","Mezcla capas","Sube presión","Reduce humedad"],c:1,e:"Mezcla aire."},
+{q:"13. Escala Kelvin se relaciona con °C por:",o:["K = C − 273","K = C + 273","K = C × 2","K = C"],c:1,e:"Conversión."},
+{q:"14. La densidad del aire depende de:",o:["Solo presión","Solo temperatura","Presión y temperatura","Viento"],c:2,e:"Ecuación gases."},
+{q:"15. Aire más caliente es:",o:["Más denso","Menos denso","Igual","Más pesado"],c:1,e:"Principio básico."},
+{q:"16. La humedad absoluta es:",o:["Relación %","Masa de vapor","Punto de rocío","HR"],c:1,e:"Cantidad real."},
+{q:"17. La humedad específica es:",o:["Vapor/aire total","Vapor/aire seco","HR","Condensación"],c:1,e:"Definición técnica."},
+{q:"18. El punto de rocío se mantiene constante si:",o:["Varía presión","Varía humedad","No cambia vapor","Sube T"],c:2,e:"Depende del vapor."},
+{q:"19. La niebla es una nube con base:",o:["Alta","Media","En superficie","Variable"],c:2,e:"Definición OACI."},
+{q:"20. La troposfera contiene:",o:["Mayor masa atmosférica","Ozono","Iones","Radiación UV"],c:0,e:"Capa principal."},
+
+{q:"21. La temperatura mínima atmosférica se alcanza en:",o:["Estratopausa","Mesopausa","Tropopausa","Termopausa"],c:1,e:"Zona más fría."},
+{q:"22. La ionosfera es importante para:",o:["Nubes","Precipitación","Radiocomunicaciones","Viento"],c:2,e:"Reflexión ondas."},
+{q:"23. La homosfera incluye:",o:["Todas las capas","Troposfera–mesosfera","Estratosfera sola","Ionosfera"],c:1,e:"Composición homogénea."},
+{q:"24. La radiación terrestre es:",o:["Solar","UV","Infrarroja","Cósmica"],c:2,e:"Emisión Tierra."},
+{q:"25. El balance radiactivo controla:",o:["Presión","Clima","Viento","Latitud"],c:1,e:"Equilibrio energético."},
+{q:"26. La convección térmica ocurre por:",o:["Enfriamiento","Densidad","Fricción","Coriolis"],c:1,e:"Aire caliente asciende."},
+{q:"27. La subsidencia se asocia a:",o:["Ascensos","Bajas","Altas","Frentes fríos"],c:2,e:"Anticiclones."},
+{q:"28. Convergencia superficial produce:",o:["Descensos","Ascensos","Estabilidad","Dispersión"],c:1,e:"Movimiento vertical."},
+{q:"29. Divergencia en altura favorece:",o:["Mal tiempo","Descensos","Ascensos","Inversión"],c:2,e:"Desarrollo nuboso."},
+{q:"30. El viento real difiere del geostrófico por:",o:["Temperatura","Latitud","Fricción","Humedad"],c:2,e:"Capa baja."},
+
+{q:"31. La corriente en chorro se intensifica por:",o:["Bajo gradiente","Alto gradiente térmico","Inversión","Alta humedad"],c:1,e:"Contrastes térmicos."},
+{q:"32. Una masa de aire polar es:",o:["Cálida","Fría","Húmeda","Inestable"],c:1,e:"Origen latitud."},
+{q:"33. Una masa continental es:",o:["Húmeda","Seca","Inestable","Marítima"],c:1,e:"Origen terrestre."},
+{q:"34. Un frente ocluido se forma cuando:",o:["Avanza cálido","Frío alcanza cálido","Estaciónario","Se disipa"],c:1,e:"Fase final."},
+{q:"35. Frente estacionario implica:",o:["Movimiento rápido","Sin desplazamiento","Tormentas","Granizo"],c:1,e:"Equilibrio."},
+{q:"36. Nubes altas típicas son:",o:["Cu","Cb","Ci","St"],c:2,e:"Cristales hielo."},
+{q:"37. Nubes medias incluyen:",o:["Cs","As","Ns","Sc"],c:1,e:"Altostratos."},
+{q:"38. Nimbostratos producen:",o:["Chubascos","Lluvia continua","Granizo","Turbulencia severa"],c:1,e:"Precipitación extensa."},
+{q:"39. El techo de nubes se refiere a:",o:["Topes","Base más baja significativa","Todas las nubes","Visibilidad"],c:1,e:"Uso operativo."},
+{q:"40. La visibilidad se mide en:",o:["Pies","Millas","Metros","Nudos"],c:2,e:"Unidad OACI."},
+
+{q:"41. La lluvia se forma principalmente por:",o:["Sublimación","Coalescencia","Evaporación","Fusión"],c:1,e:"Gotas crecen."},
+{q:"42. La nieve se forma cuando:",o:["T>0","Cristales hielo","Gotas grandes","Viento fuerte"],c:1,e:"Estado sólido."},
+{q:"43. La aguanieve es:",o:["Hielo","Nieve seca","Mezcla","Granizo"],c:2,e:"Fase mixta."},
+{q:"44. El engelamiento ocurre con:",o:["Aire seco","Gotas superenfriadas","Alta T","Baja humedad"],c:1,e:"Riesgo vuelo."},
+{q:"45. Engelamiento severo se asocia a:",o:["Ci","As","Cb","St"],c:2,e:"Corrientes fuertes."},
+{q:"46. Turbulencia mecánica depende de:",o:["Altura","Relieve","Latitud","Temperatura"],c:1,e:"Obstáculos."},
+{q:"47. Microrreventón es:",o:["Ascenso","Descenso violento","Frente","Jet"],c:1,e:"Peligro extremo."},
+{q:"48. Línea de turbonada es:",o:["Nubes altas","Sistema tormentoso","Frente cálido","Inversión"],c:1,e:"Tormentas organizadas."},
+{q:"49. Tromba marina es:",o:["Huracán","Tornado sobre agua","Nube baja","Granizo"],c:1,e:"Fenómeno local."},
+{q:"50. La información meteorológica es crítica para:",o:["Solo pilotos","Solo ATC","Todas las fases de vuelo","Solo despegue"],c:2,e:"Planificación y operación."}
+];
+
+let score=0;
+let answered=Array(questions.length).fill(false);
+const quiz=document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+ let d=document.createElement("div");
+ d.className="question";
+ d.innerHTML=`<b>${q.q}</b>`;
+ q.o.forEach((opt,j)=>{
+  d.innerHTML+=`<label><input type="radio" name="q${i}" onclick="answer(${i},${j})"> ${opt}</label>`;
+ });
+ d.innerHTML+=`<div class="explanation" id="e${i}"></div>`;
+ quiz.appendChild(d);
+});
+
+function answer(i,j){
+ if(answered[i]) return;
+ answered[i]=true;
+ const labels=document.getElementsByName("q"+i);
+ labels.forEach((l,k)=>{
+  if(k===questions[i].c) l.parentNode.classList.add("correct");
+  if(k===j && j!==questions[i].c) l.parentNode.classList.add("wrong");
+ });
+ score += (j===questions[i].c)?1:-0.33;
+ document.getElementById("e"+i).innerText=questions[i].e;
+}
+
+function finishTest(){
+ document.getElementById("final").style.display="block";
+ let f=Math.max(0,score).toFixed(2);
+ document.getElementById("score").innerText=`Nota final: ${f} / 50`;
+ document.getElementById("result").innerText=f>=25?"APROBADO":"SUSPENSO";
+}
+</script>
+</body>
+</html>
